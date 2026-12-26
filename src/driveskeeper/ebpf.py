@@ -74,7 +74,7 @@ def main(argv=None):
             source="BCC biolatency",
             coverage="Latency histograms only; no error/requeue/timeout/lost-event counters and no lifespan estimate",
         )
-        if a.parse:
+        if a.parse is not None:
             with open(a.parse, "rb") as f:
                 data = f.read(4 * 1024 * 1024 + 1)
             if len(data) > 4 * 1024 * 1024:

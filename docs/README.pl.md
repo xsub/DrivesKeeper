@@ -44,3 +44,9 @@ python3 -m unittest discover -s tests -v
 Testy lokalne/offline nie wymagają roota, dysków, macierzy ani sieci. Monitor nie gwarantuje wykrycia każdej awarii i nie zastępuje kopii zapasowych. Nie rozstrzyga pewnie, czy winny jest dysk, kabel, port czy zasilanie. Progi są heurystykami i wymagają dostosowania do modelu oraz obciążenia.
 
 Szczegóły: [główna instrukcja](../README.md), [projekt](design.md), [eBPF](ebpf.md), [eksploatacja](operations.md), [rozwój](../ROADMAP.md).
+
+## Harmonogramy i rozwój
+
+`driveskeeper watch --policy examples/monitor-policy.json` obserwuje wybrane dyski z osobnymi interwałami. Przy świeżym przyroście błędów skraca odstęp obserwacji metadanych, z limitem minimalnym i stopniowym uspokojeniem po stabilnych obserwacjach. Timeouty zawsze mają pierwszeństwo i wydłużają przerwę — uszkodzony dysk nie dostaje coraz cięższych zapytań.
+
+Można włączyć SMTP (TLS/STARTTLS), domyślnie wyłączone. Replay nigdy nie wysyła maili. Opcjonalne mapowanie bloków/LVM czyta metadane; nie jest kompletną diagnostyką thin-pool/cache. OpenBSD, NetBSD, FreeBSD i HW RAID mają jawne stuby. GUI/API uprzywilejowane pozostają wyłącznie TODO w `GUI/Docker_SPA/`, bez uruchamiania dashboardu, kontenera czy socketu. [Szczegóły harmonogramów](scheduling.md).

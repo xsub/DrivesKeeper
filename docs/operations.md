@@ -24,6 +24,6 @@ Only kernel and smartd messages are selected. First polling covers the last 24 h
 
 ## Alerts and scheduling
 
-The included examples do not install or activate anything. Choose systemd timer or cron. The core does not send notifications. Independently monitor missing cycles, delivery failures and stale reports; running the monitor successfully is not evidence that someone received an alert. A timestamped JSON report is the integration boundary.
+The included examples do not install or activate anything. Choose systemd timer or cron. Single `once` collection does not send notifications; the optional `watch` scheduler supports administrator-configured SMTP. Independently monitor missing cycles, delivery failures and stale reports; running the monitor successfully is not evidence that someone received an alert. A timestamped JSON report is the integration boundary.
 
 No automatic remediation, RAID actions or application shutdowns are implemented. Keep independent verified backups. Validate this alpha on healthy test systems before considering production use.

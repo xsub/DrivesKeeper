@@ -1,0 +1,19 @@
+# EXAMPLE ONLY: never installed/enabled automatically. Choose watch OR once+timer.
+[Unit]
+Description=DrivesKeeper per-drive adaptive metadata observer
+
+[Service]
+Type=simple
+User=root
+UMask=0077
+StateDirectory=driveskeeper
+ExecStart=/opt/driveskeeper/venv/bin/driveskeeper watch --policy /etc/driveskeeper/monitor-policy.json --directory /var/lib/driveskeeper
+SuccessExitStatus=1 2
+Restart=on-failure
+RestartSec=60
+Nice=10
+# Configure SMTP credentials through an administrator-owned environment file if needed.
+# No GUI/control socket, privileged container or arbitrary command endpoint is started.
+
+[Install]
+WantedBy=multi-user.target

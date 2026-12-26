@@ -651,7 +651,13 @@ def collect(cfg, previous):
             cmds[name] = c
             if c.get("error") or c.get("rc", 0) & 7:
                 break
-        s["disks"][dev] = dict(commands=cmds)
+        s["disks"][dev] = dict(
+            commands=cmds,
+            kernel_name=Path(os.path.realpath(dev)).name,
+            path=str(
+                (Path("/sys/class/block") / Path(os.path.realpath(dev)).name / "device").resolve()
+            ),
+        )
         if smart(s["disks"][dev])["problems"]:
             failures = min(old.get("failures", 0) + 1, 8)
             s["backoff"][dev] = dict(
@@ -749,7 +755,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         prog="driveskeeper",
         description=__doc__,
-        epilog="Optional tracing: driveskeeper ebpf-sample --help",
+        epilog="Scheduling: driveskeeper watch --help. Optional tracing: driveskeeper ebpf-sample --help",
     )
     p.add_argument("--version", action="version", version="DrivesKeeper 0.1.0a1")
     p.add_argument("mode", choices=["replay", "once", "capabilities"])

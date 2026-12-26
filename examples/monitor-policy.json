@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "devices": {
+    "system-disk": {
+      "path": "/dev/sda",
+      "label": "System disk",
+      "enabled": true,
+      "interval": 3600,
+      "minimum_interval": 300,
+      "adaptive": true,
+      "arrays": [],
+      "backend": "smartctl"
+    },
+    "archive-disk": {
+      "path": "/dev/sdb",
+      "label": "Archive disk",
+      "enabled": true,
+      "interval": 21600,
+      "minimum_interval": 900,
+      "adaptive": true,
+      "arrays": [],
+      "backend": "smartctl"
+    }
+  },
+  "mounts": ["/"],
+  "topology": {"enabled": false},
+  "mail": {"enabled": false},
+  "reserve_bytes": 2147483648,
+  "reserve_inodes": 20000
+}

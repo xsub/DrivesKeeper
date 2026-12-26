@@ -6,7 +6,7 @@
 - Validate target BCC/kernel/header combinations and tracing overhead separately.
 - Selectively acknowledge retained incidents without deleting counter history.
 - Backfill journal gaps after rotation while preserving visible coverage warnings.
-- Add notification adapters, delivery tests and independent missed-cycle monitoring.
+- Expand notification routing beyond opt-in SMTP; add durable delivery queues and independent missed-cycle monitoring.
 
 ## Drive backends
 
@@ -21,3 +21,10 @@
 - Optional error, requeue and timeout adapters with explicit loss accounting.
 - Stable tracepoints first; direct libATA kprobes only for validated kernel builds.
 - No remaining-life predictions from latency alone, no generated disk workload, no automatic remediation.
+
+## Platform and control architecture
+
+- OpenBSD, NetBSD and FreeBSD backends are explicit disabled stubs. Reuse platform metadata tools where suitable; validate device naming, identity and privilege models separately. Linux eBPF/sysfs must not be assumed portable.
+- LVM/block topology mapping is implemented; thin-pool, cache and snapshot capacity health needs a dedicated backend.
+- HW RAID exposes an extension seam/stub; vendor adapters must have fixed metadata-only operations and tests, never a generic command runner.
+- GUI/Docker SPA and a narrowly scoped privilege broker remain TODO-only architecture stubs. No active API is part of this release.

@@ -44,6 +44,12 @@ jobs:
           set -e
           test "$result" = 2
           test -s "$RUNNER_TEMP/driveskeeper-smoke/latest.json"
+          set +e
+          driveskeeper watch --policy "$GITHUB_WORKSPACE/examples/monitor-policy.json" --replay "$GITHUB_WORKSPACE/tests/fixtures/native-sample.json" --cycles 1 --directory "$RUNNER_TEMP/driveskeeper-watch-smoke"
+          result=$?
+          set -e
+          test "$result" = 2
+          test -s "$RUNNER_TEMP/driveskeeper-watch-smoke/schedule.json"
   lint:
     runs-on: ubuntu-22.04
     steps:

@@ -8,3 +8,9 @@
 - Bounded commands/state, local reports, locking, backoff and low-space protection.
 - Optional installed-BCC histogram adapter and offline fixtures.
 - SSD endurance and NVMe backends specified as future work, not claimed as supported.
+
+### Extended alpha work
+
+- Per-device adaptive scheduling, policy reload, bounded heartbeat and SMTP notifications.
+- Optional read-only LVM/block topology; HW RAID and BSD backend stubs.
+- GUI/Docker SPA reserved with a disabled control contract; no privileged service exposed.

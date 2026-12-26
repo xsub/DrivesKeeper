@@ -3,7 +3,7 @@
 [![CI](https://github.com/xsub/DrivesKeeper/actions/workflows/ci.yml/badge.svg)](https://github.com/xsub/DrivesKeeper/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Watch your drives, not just the SMART verdict.**
+**Lightweight disk diagnostics and monitoring.**
 
 DrivesKeeper correlates disk counters, query failures, kernel logs and optional Linux MD RAID state. A disk can report `SMART PASSED` while commands time out and read-recovery counters climb. DrivesKeeper makes those symptoms visible.
 
@@ -73,7 +73,30 @@ Requires the existing `smartctl` JSON interface (target: 7.1), `mdadm` for MD, j
 
 There is a command deadline, output limit, collection budget and exponential retry backoff. An uninterruptible kernel task cannot always be killed: a surviving query PID suppresses further queries for that device until it disappears. See [operational limits](docs/operations.md).
 
-Inactive systemd/cron examples are provided. Nothing enables itself. Use a timer **or** cron, not both. There is no email, webhook, remote service or automatic repair. Arrange notification delivery and independent monitoring of missed cycles separately.
+Inactive systemd/cron examples are provided. Nothing enables itself. Use a timer **or** cron, not both. The `watch` scheduler supports opt-in SMTP notifications using administrator-owned configuration; there is no webhook, remote control service or automatic repair. Arrange independent monitoring of missed cycles and verify notification delivery separately.
+
+## Per-drive schedules and adaptive observation
+
+```sh
+# Offline demonstration: no device work and NO email, even if enabled in the policy.
+driveskeeper watch --policy examples/monitor-policy.json \
+  --replay tests/fixtures/native-sample.json --cycles 1 \
+  --directory /tmp/driveskeeper-watch-demo
+
+# Future live use after reviewing administrator-owned policy:
+sudo driveskeeper watch --policy /etc/driveskeeper/monitor-policy.json \
+  --directory /var/lib/driveskeeper
+```
+
+Each selected device has its own interval, minimum interval and enabled/adaptive flags. Fresh counter growth shortens metadata intervals in bounded steps. Three stable observations relax the interval; a persistent critical state retains at least an elevated observation level. **Timeouts and telemetry backoff take precedence**: a drive that stops responding is not hammered with increasingly heavy commands. No surface tests or extra generated I/O are added.
+
+One scheduler polls due devices sequentially, avoiding overlapping diagnostic processes. Policy edits reload from the same service-owned, non-symlink file; GUI input is not accepted. State writes are bounded and idle scheduling passes do not fsync every second. `schedule.json` records per-device next times, reasons, status and mail delivery state. Use watch **or** once+timer, not both in the same state directory.
+
+SMTP is disabled by default; see `examples/smtp.example.json` and [scheduler operations](docs/scheduling.md). It requires TLS/STARTTLS, fixed recipients and optional credentials from the service environment. Changes and recoveries are deduplicated/cooldown-limited; worsening counters can trigger a periodic reminder. Offline replay suppresses delivery unconditionally. No test sent real mail.
+
+Optional `topology.enabled` performs bounded, read-only `lsblk`/LVM metadata queries at most hourly. It maps LVM/block relationships; it does not treat an LV as another physical disk or automatically add all PVs to monitoring. Missing LVM tools mean incomplete topology, not a healthy storage stack. HW RAID, NVMe/endurance and OpenBSD/NetBSD/FreeBSD are explicit backend stubs, not working collectors.
+
+The future GUI/control boundary is reserved at [GUI/Docker_SPA](GUI/Docker_SPA/README.md). It deliberately contains only documentation and a disabled stub: no dashboard, socket API, host mounts or privileged container is started.
 
 ## Optional eBPF
 
@@ -98,10 +121,10 @@ The adapter provides coarse latency histograms, not accurate p99, request-error 
 python3 -m unittest discover -s tests -v
 ```
 
-Tests are self-contained and use synthetic fixtures: no root, real disks, network, running RAID or BPF attachment. They cover counter changes/resets, identity changes, SMART bitmasks, unknown data, degraded/stalled MD, journal deduplication/gaps, disk-full handling, locks, bounded commands, and optional BPF telemetry.
+The suite currently has 100 tests. Tests are self-contained and use synthetic fixtures: no root, real disks, network, running RAID or BPF attachment. They cover counter changes/resets, identity changes, SMART bitmasks, unknown data, degraded/stalled MD, journal deduplication/gaps, disk-full handling, locks, bounded commands, and optional BPF telemetry.
 
 ## Scope and limitations
 
 This does not detect every failure or replace backups. Thresholds are configurable operational heuristics, not manufacturer failure thresholds. A stable counter while a disk is idle is not proof of health. Host telemetry cannot conclusively distinguish drive, SATA cable, port and power faults. Unsupported SCSI/NVMe/hardware-RAID telemetry is not silently declared healthy.
 
-Full SSD/NVMe support, selective incident acknowledgement, continuous telemetry, notification delivery and lossless journal backfill remain [roadmap items](ROADMAP.md). Do not deploy this alpha as the sole protection for important data.
+Full SSD/NVMe/BSD support, selective incident acknowledgement, continuous eBPF telemetry, advanced notification routing and lossless journal backfill remain [roadmap items](ROADMAP.md). Do not deploy this alpha as the sole protection for important data.

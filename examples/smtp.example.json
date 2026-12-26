@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "host": "smtp.example.invalid",
+  "transport": "tls",
+  "port": 465,
+  "from": "driveskeeper@example.invalid",
+  "to": ["operator@example.invalid"],
+  "username": "driveskeeper@example.invalid",
+  "password_env": "DRIVESKEEPER_SMTP_PASSWORD"
+}
