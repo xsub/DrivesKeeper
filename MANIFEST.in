@@ -7,3 +7,4 @@ prune .local-evidence
 prune .venv
 global-exclude *.py[cod] .DS_Store
 recursive-include GUI *.md *.py
+recursive-include assets *.png *.md

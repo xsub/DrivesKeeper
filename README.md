@@ -1,5 +1,7 @@
 # DrivesKeeper
 
+<p align="center"><img src="assets/driveskeeper-icon.png" width="192" alt="DrivesKeeper guardian holding HDD platters and NAND chips"></p>
+
 [![CI](https://github.com/xsub/DrivesKeeper/actions/workflows/ci.yml/badge.svg)](https://github.com/xsub/DrivesKeeper/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
