@@ -10,7 +10,7 @@ DrivesKeeper decodes selected, publicly documented Ultrastar fault codes from **
 | `wd-hc650-sata-1.3` | WSH722020ALN6L1/4 | HC650 SATA specification rev. 1.3, sense-key/ASC/ASCQ appendix |
 | `wd-ccb9`, `wd-ccb10` | Reserved architecture labels | No model-specific table yet: UNKNOWN, never inherits another family's map |
 
-HC580 supports fixed sense with vendor UEC bytes 20–21 and descriptor sense with type 0x80/length 2. Selected UECs cover EPO ShowStop/replay faults and uncorrectable flash ECC. HC650 uses documented sense tuples for layout/indirection/internal-target faults and helium leakage. This is a deliberately bounded subset, not the complete vendor error dictionary. Unknown codes remain visible.
+HC580 supports fixed sense with vendor UEC bytes 20–21 and descriptor sense with type 0x80/length 2. Selected UECs cover EPO ShowStop/replay faults and uncorrectable flash ECC. **ShowStop presence/count is independently CRITICAL**, even when a CCB9/CCB10 reason code is not mapped. HC650 uses documented sense tuples for layout/indirection/internal-target faults and helium leakage. This is a deliberately bounded subset, not the complete vendor error dictionary. Unknown codes remain visible.
 
 CCB9 and CCB10 need their matching model/firmware specifications and sample captures before adding mappings. Sharing an architecture name or a hexadecimal code does not prove that the interpretation is identical. Some sense-retrieval commands consume pending information; no such acquisition commands are issued automatically by this decoder.
 
@@ -38,3 +38,9 @@ Exactly one selected model+serial must match. A known historical fatal record re
 - [WD HC650 SATA rev. 1.3](https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-hc600-series/product-manual-ultrastar-dc-hc650-sata-spec.pdf): sense tuple list (printed page 355).
 
 Only short code facts and selected descriptions are mapped; no vendor manual or proprietary code database is bundled. Full SAS collection and private CCB acquisition are separate capabilities and are not implied by this offline decoder.
+
+## Count semantics
+
+`showstop_count` optionally supplies the drive's reported cumulative count. A record can have `event_type: "showstop"` and an integer `count` for explicitly identified events even if the reason code is unknown. A known ShowStop code also identifies an event. The decoder reports cumulative and supplied-record counts separately and does not add them together. It rejects a declared total smaller than the supplied ShowStop records.
+
+Positive counts remain a fault indicator despite SMART PASSED. The core compares successive cumulative counts and emits `growth:wd-showstop` (CRITICAL) or a counter-reset warning. Record-window sizes are not compared as lifetime deltas. Unknown code coverage remains visible separately; it never suppresses a positively observed ShowStop.

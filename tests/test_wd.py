@@ -129,6 +129,48 @@ class WDTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             wd.decode(p)
 
+    def test_unknown_ccb_showstop_still_critical(self):
+        p = payload()
+        p.update(profile="wd-ccb10", model="EXAMPLE CCB10", showstop_count=5)
+        self.assertTrue(any(f["severity"] == "CRITICAL" for f in wd.decode(p)["findings"]))
+
+    def test_observed_not_added_to_cumulative(self):
+        p = payload()
+        p["showstop_count"] = 10
+        d = wd.decode(p)
+        self.assertEqual(d["showstop_count"], 10)
+        self.assertEqual(d["observed_showstop_count"], 1)
+
+    def test_unmapped_explicit_showstop(self):
+        p = payload()
+        p["records"] = [{"event_type": "showstop", "uec": "ABCD", "count": 3}]
+        d = wd.decode(p)
+        self.assertEqual(d["observed_showstop_count"], 3)
+        self.assertEqual(d["findings"][0]["severity"], "CRITICAL")
+
+    def test_impossible_count(self):
+        p = payload()
+        p["showstop_count"] = 0
+        with self.assertRaises(ValueError):
+            wd.decode(p)
+
+    def test_count_growth_and_reset(self):
+        s = healthy()
+        basic = s["disks"]["/dev/sdb"]["commands"]["basic"]["json"]
+        p = payload()
+        p["showstop_count"] = 2
+        basic.update(model_name=p["model"], serial_number=p["serial"])
+        wd.attach(s, p)
+        _, old = core.evaluate(s)
+        p["showstop_count"] = 7
+        wd.attach(s, p)
+        r, new = core.evaluate(s, old)
+        self.assertTrue(any(f["key"].startswith("growth:wd-showstop:") for f in r["findings"]))
+        p["showstop_count"] = 1
+        wd.attach(s, p)
+        r, _ = core.evaluate(s, new)
+        self.assertTrue(any(f["key"].startswith("reset:wd-showstop:") for f in r["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

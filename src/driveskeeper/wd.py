@@ -92,6 +92,10 @@ def decode(payload, model=None, serial=None):
         notes.append(
             "CCB9/CCB10-specific code mapping is unavailable; no cross-family UEC interpretation"
         )
+    total = payload.get("showstop_count")
+    if total is not None and (type(total) is not int or total < 0):
+        raise ValueError("Invalid cumulative ShowStop count")
+    observed = 0
     findings = []
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
@@ -121,7 +125,15 @@ def decode(payload, model=None, serial=None):
         description = (
             UEC.get(code) if profile == HC580 else SENSE.get(triplet) if profile == HC650 else None
         )
-        if description:
+        is_showstop = rec.get("event_type") == "showstop" or bool(
+            description and "showstop" in description.lower()
+        )
+        if is_showstop:
+            observed += count
+        if is_showstop and not description:
+            level = "CRITICAL"
+            message = "Recorded ShowStop; reason code is unmapped, event remains a fault indicator"
+        elif description:
             level = "CRITICAL"
             message = (
                 "Recorded WD firmware fault: "
@@ -149,10 +161,25 @@ def decode(payload, model=None, serial=None):
                 sense=list(triplet),
             )
         )
+    if total is not None and total < observed:
+        raise ValueError("Cumulative ShowStop count is smaller than supplied event counts")
+    count = total if total is not None else observed
+    if count:
+        findings.append(
+            dict(
+                key="firmware:showstop-count",
+                severity="CRITICAL",
+                message="Recorded ShowStops="
+                + str(count)
+                + (" (reported cumulative)" if total is not None else " (supplied records only)"),
+            )
+        )
     if not records:
         notes.append("No firmware records supplied; absence is not a hardware health check")
     return dict(
         profile=profile,
+        showstop_count=total,
+        observed_showstop_count=observed,
         serial=serial,
         model=model,
         captured_at=payload["captured_at"],

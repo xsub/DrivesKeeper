@@ -383,11 +383,35 @@ def evaluate(s, previous=None, config=None):
                 "CRITICAL",
                 dev + ": high lifetime read-recovery count; review required even without new I/O",
             )
+        firmware_state = old.get("firmware", {})
         if raw.get("vendor_firmware") is not None:
             try:
                 firmware = wd.decode(
                     raw["vendor_firmware"], d["merged"].get("model_name"), d["serial"]
                 )
+                count = firmware["showstop_count"]
+                before = old.get("firmware", {}).get("showstop_count")
+                if count is not None and firmware["captured_at"] <= now + 300:
+                    if before is not None and count != before:
+                        add(
+                            ("growth:wd-showstop:" if count > before else "reset:wd-showstop:")
+                            + ident,
+                            "CRITICAL" if count > before else "WARN",
+                            dev
+                            + ": cumulative ShowStop count "
+                            + str(before)
+                            + " -> "
+                            + str(count),
+                        )
+                    firmware_state = {
+                        k: firmware[k]
+                        for k in [
+                            "showstop_count",
+                            "observed_showstop_count",
+                            "captured_at",
+                            "profile",
+                        ]
+                    }
                 for f in firmware["findings"]:
                     add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
                 for note in firmware["coverage"]:
@@ -398,7 +422,12 @@ def evaluate(s, previous=None, config=None):
                 add("firmware-invalid:" + ident, "UNKNOWN", str(error))
         if not d["problems"]:
             state["disks"][ident] = dict(
-                serial=d["serial"], dev=dev, counters=d["counters"], phy=d["phy"], at=now
+                serial=d["serial"],
+                dev=dev,
+                counters=d["counters"],
+                phy=d["phy"],
+                at=now,
+                firmware=firmware_state,
             )
     for serial in cfg["expected_serials"]:
         if serial not in serials:
