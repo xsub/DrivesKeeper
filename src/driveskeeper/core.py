@@ -293,6 +293,7 @@ def evaluate(s, previous=None, config=None):
     state["hostname"] = s.get("hostname")
     if previous.get("at", 0) > now:
         raise ValueError("Snapshot older than persisted state")
+    state["firmware_evidence"] = dict(previous.get("firmware_evidence", {}))
     gaps = list(previous.get("coverage_gaps", []))
     for item in s.get("coverage", []):
         add("coverage:" + item, "UNKNOWN", item)
@@ -468,35 +469,22 @@ def evaluate(s, previous=None, config=None):
                 "CRITICAL",
                 dev + ": high lifetime read-recovery count; review required even without new I/O",
             )
-        firmware_state = old.get("firmware", {})
+        firmware_state = previous.get("firmware_evidence", {}).get(ident, old.get("firmware", {}))
+        if firmware_state and "serial" not in firmware_state:
+            firmware_state = dict(
+                firmware_state, serial=old.get("serial"), model=d["merged"].get("model_name")
+            )
         if raw.get("vendor_firmware") is not None:
             try:
                 firmware = wd.decode(
                     raw["vendor_firmware"], d["merged"].get("model_name"), d["serial"]
                 )
-                count = firmware["showstop_count"]
-                before = old.get("firmware", {}).get("showstop_count")
-                if count is not None and firmware["captured_at"] <= now + 300:
-                    if before is not None and count != before:
-                        add(
-                            ("growth:wd-showstop:" if count > before else "reset:wd-showstop:")
-                            + ident,
-                            "CRITICAL" if count > before else "WARN",
-                            dev
-                            + ": cumulative ShowStop count "
-                            + str(before)
-                            + " -> "
-                            + str(count),
-                        )
-                    firmware_state = {
-                        k: firmware[k]
-                        for k in [
-                            "showstop_count",
-                            "observed_showstop_count",
-                            "captured_at",
-                            "profile",
-                        ]
-                    }
+                if firmware["captured_at"] <= now + 300:
+                    firmware_state, changes = wd.track(firmware, firmware_state)
+                    state["firmware_evidence"][ident] = firmware_state
+                    current_details[ident]["firmware"] = firmware_state
+                    for f in changes:
+                        add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
                 for f in firmware["findings"]:
                     add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
                 for note in firmware["coverage"]:

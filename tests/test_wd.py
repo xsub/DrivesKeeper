@@ -171,6 +171,66 @@ class WDTests(unittest.TestCase):
         r, _ = core.evaluate(s, new)
         self.assertTrue(any(f["key"].startswith("reset:wd-showstop:") for f in r["findings"]))
 
+    def test_count_tracking_without_primary_smart(self):
+        s = healthy()
+        basic = s["disks"]["/dev/sdb"]["commands"]["basic"]["json"]
+        p = payload()
+        p["showstop_count"] = 2
+        basic.update(model_name=p["model"], serial_number=p["serial"])
+        basic.pop("ata_smart_attributes")
+        wd.attach(s, p)
+        _, old = core.evaluate(s)
+        p["showstop_count"] = 4
+        wd.attach(s, p)
+        r, _ = core.evaluate(s, old)
+        self.assertTrue(any(f["key"].startswith("growth:wd-showstop") for f in r["findings"]))
+
+    def test_old_capture_does_not_reset_counts(self):
+        p = payload()
+        p["showstop_count"] = 9
+        old, _ = wd.track(wd.decode(p))
+        p["captured_at"] -= 10
+        p["showstop_count"] = 1
+        new, findings = wd.track(wd.decode(p), old)
+        self.assertEqual(new["showstop_count"], 9)
+        self.assertEqual(findings[0]["severity"], "UNKNOWN")
+
+    def test_cleared_counter_is_not_repair(self):
+        p = payload()
+        p["showstop_count"] = 5
+        old, _ = wd.track(wd.decode(p))
+        p["showstop_count"] = 0
+        p["records"] = []
+        new, findings = wd.track(wd.decode(p), old)
+        self.assertTrue(new["had_showstop"])
+        self.assertTrue(any(f["severity"] == "CRITICAL" for f in findings))
+
+    def test_record_window_not_lifetime_delta(self):
+        p = payload()
+        p["records"][0]["count"] = 10
+        old, _ = wd.track(wd.decode(p))
+        p["records"][0]["count"] = 2
+        new, findings = wd.track(wd.decode(p), old)
+        self.assertIsNone(new["showstop_count"])
+        self.assertFalse(any(f["key"].startswith("reset:") for f in findings))
+
+    def test_legacy_bound_firmware_state_upgrades(self):
+        s = healthy()
+        basic = s["disks"]["/dev/sdb"]["commands"]["basic"]["json"]
+        p = payload()
+        p["showstop_count"] = 2
+        basic.update(model_name=p["model"], serial_number=p["serial"])
+        wd.attach(s, p)
+        _, old = core.evaluate(s)
+        old.pop("firmware_evidence")
+        state = next(v for v in old["disks"].values() if v["serial"] == p["serial"])
+        state["firmware"].pop("model")
+        state["firmware"].pop("serial")
+        p["showstop_count"] = 3
+        wd.attach(s, p)
+        report, _ = core.evaluate(s, old)
+        self.assertTrue(any(f["key"].startswith("growth:wd-showstop") for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

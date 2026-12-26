@@ -189,6 +189,58 @@ def decode(payload, model=None, serial=None):
     )
 
 
+def track(decoded, previous=None):
+    previous = previous or {}
+    if previous and (
+        previous.get("serial") != decoded["serial"] or previous.get("model") != decoded["model"]
+    ):
+        raise ValueError("Firmware tracking identity mismatch")
+    if previous and decoded["captured_at"] < previous.get("captured_at", 0):
+        return previous, [
+            dict(
+                key="firmware-order",
+                severity="UNKNOWN",
+                message="Older firmware capture did not replace count history",
+            )
+        ]
+    result = {
+        k: decoded[k]
+        for k in [
+            "profile",
+            "serial",
+            "model",
+            "captured_at",
+            "showstop_count",
+            "observed_showstop_count",
+        ]
+    }
+    count = decoded["showstop_count"]
+    before = previous.get("showstop_count")
+    findings = []
+    result["had_showstop"] = bool(
+        previous.get("had_showstop") or count or decoded["observed_showstop_count"]
+    )
+    if count is not None and before is not None and count != before:
+        findings.append(
+            dict(
+                key="growth:wd-showstop" if count > before else "reset:wd-showstop",
+                severity="CRITICAL" if count > before else "WARN",
+                message="Cumulative ShowStops " + str(before) + " -> " + str(count),
+            )
+        )
+    if count is None:
+        result["showstop_count"] = before
+    if result["had_showstop"]:
+        findings.append(
+            dict(
+                key="firmware:showstop-history",
+                severity="CRITICAL",
+                message="ShowStops have been observed on this identity; reset/empty log is not proof of repair",
+            )
+        )
+    return result, findings
+
+
 def attach(snapshot, payload):
     matched = []
     for raw in snapshot.get("disks", {}).values():
@@ -243,7 +295,27 @@ def main(argv=None):
         or directory.stat().st_mode & 0o022
     ):
         raise ValueError("Unsafe report directory")
-    core.atomic(directory / "firmware.json", report, core.DEFAULTS)
-    core.atomic(directory / "firmware.txt", core.text_report(report), core.DEFAULTS)
+    import fcntl
+
+    fd = os.open(str(directory / "lock"), os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("Another collector owns the firmware lock")
+        previous = (
+            core.load(directory / "firmware.json").get("tracking", {})
+            if (directory / "firmware.json").exists()
+            else {}
+        )
+        tracking, changes = track(decoded, previous)
+        report["tracking"] = tracking
+        report["findings"] += changes
+        if tracking.get("had_showstop"):
+            report.update(severity="CRITICAL", exit_code=2)
+        elif any(f["severity"] == "UNKNOWN" for f in report["findings"]):
+            report.update(severity="UNKNOWN", exit_code=3)
+        core.atomic(directory / "firmware.json", report, core.DEFAULTS)
+        core.atomic(directory / "firmware.txt", core.text_report(report), core.DEFAULTS)
     print(core.text_report(report), end="")
-    return code
+    return report["exit_code"]
