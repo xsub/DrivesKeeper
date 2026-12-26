@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "at": 1767265200,
+  "boot": "example-boot",
+  "hostname": "example-host",
+  "disks": {
+    "/dev/nvme0n1": {
+      "commands": {
+        "basic": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "version": [
+                7,
+                1
+              ],
+              "exit_status": 0
+            },
+            "device": {
+              "name": "/dev/nvme0",
+              "protocol": "NVMe",
+              "type": "nvme"
+            },
+            "model_name": "WD_BLACK EXAMPLE NVMe",
+            "serial_number": "EXAMPLE-NVME-1",
+            "smart_status": {
+              "passed": true
+            },
+            "temperature": {
+              "current": 40
+            },
+            "nvme_smart_health_information_log": {
+              "critical_warning": 12,
+              "temperature": 40,
+              "available_spare": 100,
+              "available_spare_threshold": 10,
+              "percentage_used": 5,
+              "data_units_read": 200,
+              "data_units_written": 100,
+              "media_errors": 2,
+              "num_err_log_entries": 0,
+              "unsafe_shutdowns": 0,
+              "power_cycles": 1,
+              "power_on_hours": 10
+            }
+          }
+        }
+      }
+    }
+  },
+  "arrays": {},
+  "events": [],
+  "coverage": [],
+  "mounts": {}
+}

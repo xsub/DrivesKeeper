@@ -10,7 +10,7 @@ import re
 import signal
 import threading
 import time
-from . import adapters, core, notify
+from . import adapters, core, notify, nvme
 
 DEVICE_KEYS = {
     "path",
@@ -32,6 +32,7 @@ def validate_policy(policy):
     devices = policy.get("devices")
     if not isinstance(devices, dict) or not 1 <= len(devices) <= 32:
         raise ValueError("Policy requires 1..32 explicitly selected devices")
+    controllers = set()
     for ident, d in devices.items():
         if (
             not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", ident)
@@ -42,6 +43,13 @@ def validate_policy(policy):
         path = d.get("path", "")
         if not re.fullmatch(r"/dev/[A-Za-z0-9_./-]+", path) or ".." in Path(path).parts:
             raise ValueError("Invalid device path")
+        controller = nvme.controller_path(path)
+        if re.fullmatch(r"/dev/nvme\d+", controller):
+            if controller in controllers:
+                raise ValueError(
+                    "Select one observation per NVMe controller; namespaces share health counters"
+                )
+            controllers.add(controller)
         interval, minimum = d.get("interval", 3600), d.get("minimum_interval", 300)
         if (
             not all(type(x) is int for x in [interval, minimum])
@@ -120,6 +128,9 @@ def select_events(snapshot, device):
     port = re.search(r"/ata(\d+)(?:/|$)", path)
     name = raw.get("kernel_name") or Path(dev).name
     pattern = r"\b" + re.escape(name) + r"(?:p?\d+)?\b"
+    controller = re.match(r"(nvme\d+)", name)
+    if controller:
+        pattern += r"|\b" + controller.group(1) + r"(?:n\d+)?(?:p\d+)?\b"
     if port:
         pattern += r"|\bata" + port.group(1) + r"[.:]"
     return [e for e in snapshot.get("events", []) if re.search(pattern, e.get("message", ""))]

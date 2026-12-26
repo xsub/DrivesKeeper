@@ -13,12 +13,20 @@ class UnsupportedBackend:
 
 
 # Explicit stubs: no Linux-specific probes are run on BSD, or via a hardware-RAID placeholder.
+class SmartctlBackend:
+    def __init__(self, hint):
+        self.hint = hint
+
+    def collect(self, config, previous):
+        return core.collect(dict(config, protocol_hint=self.hint), previous)
+
+
 BACKENDS = {
     "openbsd": UnsupportedBackend("OpenBSD"),
     "netbsd": UnsupportedBackend("NetBSD"),
     "freebsd": UnsupportedBackend("FreeBSD"),
     "hardware-raid": UnsupportedBackend("hardware RAID plugin"),
-    "nvme": UnsupportedBackend("NVMe"),
+    "nvme": SmartctlBackend("nvme"),
     "ssd-endurance": UnsupportedBackend("SSD endurance"),
 }
 

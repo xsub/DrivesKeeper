@@ -16,7 +16,7 @@ import sys
 import tempfile
 import time
 
-from driveskeeper import wd
+from driveskeeper import wd, nvme
 
 VERSION = 1
 MAX_INPUT = 16 * 1024 * 1024
@@ -55,7 +55,8 @@ COUNTERS = [
 ERROR = re.compile(
     r"I/O error|DRIVER_TIMEOUT|failed command:|hard resetting link|"
     r"NCQ disabled|exception Emask|Read SMART Self.?Test Log Failed|"
-    r"link is slow to respond|COMRESET failed|SATA link down|show[ _-]?stop",
+    r"link is slow to respond|COMRESET failed|SATA link down|show[ _-]?stop|"
+    r"nvme.*(?:I/O.*timeout|controller.*(?:fatal|down)|CSTS=0x[0-9a-f]*[2367abef](?![0-9a-f])|reset.*fail)|critical medium error",
     re.I,
 )
 
@@ -192,6 +193,11 @@ def normalize(raw):
 
 
 def smart(d):
+    if (
+        nvme.is_device(d.get("commands", {}).get("basic", {}).get("json", {}))
+        or d.get("protocol_hint") == "nvme"
+    ):
+        return nvme.decode(d)
     merged, problems, durations, alerts = {}, [], [], []
     for name in ["basic", "statistics", "phy"]:
         c = d.get("commands", {}).get(name, {})
@@ -247,6 +253,9 @@ def smart(d):
         problems=problems,
         alerts=alerts,
         seconds=max(durations or [0]),
+        kind="ata-hdd",
+        metrics={},
+        coverage={},
     )
 
 
@@ -293,9 +302,37 @@ def evaluate(s, previous=None, config=None):
         add("disks-empty", "UNKNOWN", "No disk telemetry")
     observed = set()
     serials = set()
+    nvme_seen = {}
+    current_details = {}
     for dev, raw in s.get("disks", {}).items():
         d = smart(raw)
         ident = d["id"] or "unidentified:" + dev
+        if d.get("kind") == "nvme" and ident in nvme_seen:
+            if nvme_seen[ident] == (d["metrics"], d["problems"], d["merged"].get("smart_status")):
+                current_details[ident].setdefault("aliases", []).append(dev)
+                continue
+            add(
+                "nvme-conflict:" + ident,
+                "UNKNOWN",
+                "Conflicting captures of the same NVMe controller",
+            )
+            d["problems"].append("Conflicting NVMe aliases")
+            if ident in old_disks:
+                state["disks"][ident] = old_disks[ident]
+            else:
+                state["disks"].pop(ident, None)
+        if d.get("kind") == "nvme":
+            nvme_seen[ident] = (d["metrics"], d["problems"], d["merged"].get("smart_status"))
+        current_details[ident] = dict(
+            dev=dev,
+            serial=d["serial"],
+            kind=d.get("kind"),
+            metrics=d.get("metrics", {}),
+            coverage=d.get("coverage", {}),
+            exact_integers={
+                k: str(v) for k, v in d.get("metrics", {}).items() if type(v) is int and v > 2**53
+            },
+        )
         if ident in observed:
             add("identity-duplicate:" + ident, "UNKNOWN", "Duplicate disk identity")
         observed.add(ident)
@@ -309,10 +346,21 @@ def evaluate(s, previous=None, config=None):
         if d["merged"].get("smart_status", {}).get("passed") is False:
             add("health:" + ident, "CRITICAL", dev + ": SMART health failed")
         temp = d["merged"].get("temperature", {}).get("current")
-        if isinstance(temp, (int, float)) and temp >= cfg["temperature_warn"]:
+        if isinstance(temp, (int, float)) and temp >= (
+            cfg.get("nvme_temperature_warn", 70)
+            if d.get("kind") == "nvme"
+            else cfg["temperature_warn"]
+        ):
             add(
                 "temperature:" + ident,
-                "CRITICAL" if temp >= cfg["temperature_critical"] else "WARN",
+                "CRITICAL"
+                if temp
+                >= (
+                    cfg.get("nvme_temperature_critical", 85)
+                    if d.get("kind") == "nvme"
+                    else cfg["temperature_critical"]
+                )
+                else "WARN",
                 dev + ": temperature " + str(temp) + " C",
             )
         for num in ["5", "196", "197", "198", "199"]:
@@ -332,6 +380,9 @@ def evaluate(s, previous=None, config=None):
                     dev + ": normalized SMART threshold reached: " + num,
                 )
         old = old_disks.get(ident, {})
+        if d.get("kind") == "nvme":
+            for f in nvme.assess(d, old, cfg):
+                add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
         if old.get("serial") and old["serial"] != d["serial"]:
             add(
                 "identity-conflict:" + ident,
@@ -428,6 +479,9 @@ def evaluate(s, previous=None, config=None):
                 phy=d["phy"],
                 at=now,
                 firmware=firmware_state,
+                kind=d.get("kind"),
+                metrics=d.get("metrics", {}),
+                coverage=d.get("coverage", {}),
             )
     for serial in cfg["expected_serials"]:
         if serial not in serials:
@@ -599,13 +653,32 @@ def evaluate(s, previous=None, config=None):
         exit_code={"OK": 0, "WARN": 1, "CRITICAL": 2, "UNKNOWN": 3}[level],
         findings=findings,
         transitions=transitions,
-        disks={k: dict(dev=d["dev"], serial=d["serial"]) for k, d in state["disks"].items()},
+        disks=dict(
+            {
+                k: dict(dev=d["dev"], serial=d["serial"], fresh=False)
+                for k, d in state["disks"].items()
+            },
+            **current_details,
+        ),
     )
     return report, state
 
 
 def text_report(report):
     lines = ["DrivesKeeper: " + report["severity"]]
+    for disk in report.get("disks", {}).values():
+        metrics = disk.get("metrics", {})
+        wanted = [
+            "percentage_used",
+            "available_spare",
+            "media_errors",
+            "data_bytes_written",
+            "data_bytes_read",
+            "unsafe_shutdowns",
+        ]
+        present = [k + "=" + str(metrics[k]) for k in wanted if k in metrics]
+        if present:
+            lines.append(disk["dev"] + " " + " ".join(present))
     lines += [f["severity"] + " " + f["message"] for f in report["findings"]]
     lines += [t["event"] + " " + t["key"] for t in report["transitions"]]
     return "\n".join(lines) + "\n"
@@ -673,43 +746,64 @@ def collect(cfg, previous):
             return dict(error="collection budget exhausted")
         return run(args, min(cfg["command_timeout"], remaining), cfg["max_output"])
 
+    query_targets = {}
     for dev in cfg["devices"]:
         if not re.fullmatch(r"/dev/[A-Za-z0-9_./-]+", dev):
             raise ValueError("Invalid device path")
-        old = previous.get("backoff", {}).get(dev, {})
+        hint = cfg.get("protocol_hint")
+        target = nvme.controller_path(dev)
+        if target in query_targets:
+            query_targets[target].setdefault("aliases", []).append(dev)
+            continue
+        old = previous.get("backoff", {}).get(target, previous.get("backoff", {}).get(dev, {}))
         if old.get("until", 0) > s["at"] or (
             old.get("stuck_pid") and Path("/proc/" + str(old["stuck_pid"])).exists()
         ):
             s["disks"][dev] = dict(
                 commands={"basic": dict(error="backoff until " + str(old["until"]))}
             )
-            s["backoff"][dev] = old
+            s["backoff"][target] = old
+            query_targets[target] = s["disks"][dev]
             continue
         cmds = {}
-        for name, args in [
-            ("basic", ["-a"]),
-            ("statistics", ["-l", "devstat"]),
-            ("phy", ["-l", "sataphy"]),
-        ]:
-            c = query(["smartctl", "-j", "-n", "standby,3"] + args + [dev])
-            cmds[name] = c
-            if c.get("error") or c.get("rc", 0) & 7:
-                break
+        known_nvme = hint == "nvme" or bool(re.fullmatch(r"/dev/nvme\d+", target))
+        basic_args = (
+            ["smartctl", "-j=v", "-a", target]
+            if known_nvme
+            else ["smartctl", "-j", "-n", "standby,3", "-a", target]
+        )
+        cmds["basic"] = query(basic_args)
+        basic = cmds["basic"]
+        actual_nvme = nvme.is_device(basic.get("json", {}))
+        if (
+            not (known_nvme or actual_nvme)
+            and not basic.get("error")
+            and type(basic.get("rc")) is int
+            and not basic["rc"] & 7
+        ):
+            for name, args in [("statistics", ["-l", "devstat"]), ("phy", ["-l", "sataphy"])]:
+                c = query(["smartctl", "-j", "-n", "standby,3"] + args + [target])
+                cmds[name] = c
+                if c.get("error") or c.get("rc", 0) & 7:
+                    break
         s["disks"][dev] = dict(
             commands=cmds,
+            protocol_hint=hint,
+            query_device=target,
             kernel_name=Path(os.path.realpath(dev)).name,
             path=str(
                 (Path("/sys/class/block") / Path(os.path.realpath(dev)).name / "device").resolve()
             ),
         )
+        query_targets[target] = s["disks"][dev]
         if smart(s["disks"][dev])["problems"]:
             failures = min(old.get("failures", 0) + 1, 8)
-            s["backoff"][dev] = dict(
+            s["backoff"][target] = dict(
                 failures=failures, until=s["at"] + min(300 * 2 ** (failures - 1), 21600)
             )
             stuck = next((x["stuck_pid"] for x in cmds.values() if x.get("stuck_pid")), None)
             if stuck:
-                s["backoff"][dev]["stuck_pid"] = stuck
+                s["backoff"][target]["stuck_pid"] = stuck
     for dev in cfg["arrays"]:
         name = Path(dev).name
         p = Path("/sys/class/block") / name / "md"
