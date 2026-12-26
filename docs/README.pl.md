@@ -2,7 +2,7 @@
 
 Monitor pojedynczych dysków i opcjonalnych macierzy, który patrzy szerzej niż na sam SMART „PASSED”. Łączy liczniki, błędy odczytu metadanych i logi systemu. Kod jest dostępny na licencji MIT.
 
-**Wersja alfa.** Aktualny backend: SATA/ATA oraz Linux MD. Pełne metryki zużycia SATA SSD i backend NVMe są zaplanowane, ale niewykonane. eBPF służy do obserwacji opóźnień istniejącego I/O, nie do przewidywania pozostałych godzin życia dysku.
+**Wersja alfa.** Aktualny backend: SATA/ATA oraz Linux MD. Działają standardowy backend NVMe i modelowe wskaźniki SATA SSD. Prywatne lub nieznane metryki producenta pozostają jawnymi lukami pokrycia. eBPF służy do obserwacji opóźnień istniejącego I/O, nie do przewidywania pozostałych godzin życia dysku.
 
 ## Instalacja i próba bez dostępu do urządzeń
 
@@ -50,3 +50,9 @@ Szczegóły: [główna instrukcja](../README.md), [projekt](design.md), [eBPF](e
 `driveskeeper watch --policy examples/monitor-policy.json` obserwuje wybrane dyski z osobnymi interwałami. Przy świeżym przyroście błędów skraca odstęp obserwacji metadanych, z limitem minimalnym i stopniowym uspokojeniem po stabilnych obserwacjach. Timeouty zawsze mają pierwszeństwo i wydłużają przerwę — uszkodzony dysk nie dostaje coraz cięższych zapytań.
 
 Można włączyć SMTP (TLS/STARTTLS), domyślnie wyłączone. Replay nigdy nie wysyła maili. Opcjonalne mapowanie bloków/LVM czyta metadane; nie jest kompletną diagnostyką thin-pool/cache. OpenBSD, NetBSD, FreeBSD i HW RAID mają jawne stuby. GUI/API uprzywilejowane pozostają wyłącznie TODO w `GUI/Docker_SPA/`, bez uruchamiania dashboardu, kontenera czy socketu. [Szczegóły harmonogramów](scheduling.md).
+
+## NVMe, SATA SSD i firmware WD
+
+NVMe: wszystkie bity Critical Warning, spare, zużycie, błędy nośnika, transfery i shutdowny. Wiele namespace’ów nie mnoży liczników jednego kontrolera. SATA SSD: standardowe zużycie i profile znanych modeli z poprawnymi jednostkami oraz kierunkiem wskaźników. WD 230/233 nie są zgadywane jako procent życia.
+
+`driveskeeper firmware` dekoduje dostarczone sense/UEC dla udokumentowanych Ultrastarów. Obecność/liczba ShowStopów alarmuje niezależnie od znajomości przyczyny. Reset/pusty log nie usuwa historii; CCB9/CCB10 mają jawnie niepełne mapowanie, do uzupełnienia po otrzymaniu specyfikacji i danych. To nie jest automatyczne pozyskiwanie prywatnych logów firmware.

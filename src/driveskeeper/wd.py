@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import time
@@ -75,6 +76,8 @@ def decode(payload, model=None, serial=None):
     if (
         not isinstance(payload.get("captured_at"), (int, float))
         or type(payload["captured_at"]) is bool
+        or not math.isfinite(payload["captured_at"])
+        or payload["captured_at"] < 0
     ):
         raise ValueError("Firmware evidence needs numeric captured_at")
     requested = payload.get("profile")

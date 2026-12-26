@@ -231,6 +231,24 @@ class WDTests(unittest.TestCase):
         report, _ = core.evaluate(s, old)
         self.assertTrue(any(f["key"].startswith("growth:wd-showstop") for f in report["findings"]))
 
+    def test_missing_export_does_not_clear_showstop(self):
+        s = healthy()
+        basic = s["disks"]["/dev/sdb"]["commands"]["basic"]["json"]
+        p = payload()
+        p["showstop_count"] = 2
+        basic.update(model_name=p["model"], serial_number=p["serial"])
+        wd.attach(s, p)
+        _, old = core.evaluate(s)
+        s["disks"]["/dev/sdb"].pop("vendor_firmware")
+        r, _ = core.evaluate(s, old)
+        self.assertEqual(r["severity"], "CRITICAL")
+
+    def test_nonfinite_capture_time(self):
+        p = payload()
+        p["captured_at"] = float("nan")
+        with self.assertRaises(ValueError):
+            wd.decode(p)
+
 
 if __name__ == "__main__":
     unittest.main()

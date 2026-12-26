@@ -24,5 +24,12 @@
   "phy_history_warning": 100,
   "journal_limit": 3000,
   "ebpf_required": false,
-  "ebpf_max_age": 600
+  "ebpf_max_age": 600,
+  "endurance_warn": 90,
+  "endurance_critical": 100,
+  "nvme_temperature_warn": 70,
+  "nvme_temperature_critical": 85,
+  "ssd_temperature_warn": 60,
+  "ssd_temperature_critical": 70,
+  "ssd_profile": "auto"
 }

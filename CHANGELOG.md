@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0a1
+
+- Standard NVMe health/endurance/error counters and all Critical Warning bits.
+- Controller-wide collection, namespace deduplication and exact 128-bit counter handling.
+- SATA SSD standard endurance plus model-gated wear/error/spare and host-write units.
+- WD Ultrastar sense/UEC imports and independent ShowStop count/history alarms, including unknown CCB reason codes.
+- Saved synthetic flash/firmware fixtures and cross-protocol replay tests. No production device access or deployment.
+
 ## 0.1.0a1
 
 - Initial DrivesKeeper open-source alpha under MIT.

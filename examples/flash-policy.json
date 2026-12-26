@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "devices": {
+    "flash-nvme": {
+      "path": "/dev/nvme0n1",
+      "backend": "nvme",
+      "interval": 3600,
+      "minimum_interval": 900,
+      "adaptive": true
+    },
+    "flash-sata": {
+      "path": "/dev/sda",
+      "backend": "sata-ssd",
+      "interval": 21600,
+      "minimum_interval": 3600,
+      "adaptive": true
+    }
+  },
+  "mounts": [
+    "/"
+  ],
+  "mail": {
+    "enabled": false
+  }
+}

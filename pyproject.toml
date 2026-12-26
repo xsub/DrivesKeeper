@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "driveskeeper"
-version = "0.1.0a1"
+version = "0.2.0a1"
 description = "Disk telemetry beyond SMART PASSED: counters, logs, Linux MD and optional eBPF"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
 authors = [{name = "Pawel Suchanecki"}]
-keywords = ["smart", "disk", "monitoring", "raid", "ebpf"]
+keywords = ["smart", "disk", "monitoring", "raid", "ebpf", "nvme", "ssd"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",

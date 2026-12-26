@@ -50,6 +50,19 @@ jobs:
           set -e
           test "$result" = 2
           test -s "$RUNNER_TEMP/driveskeeper-watch-smoke/schedule.json"
+      - name: Flash and firmware replay smoke
+        shell: bash
+        run: |
+          driveskeeper replay --input tests/fixtures/nvme-healthy.json --directory "$RUNNER_TEMP/nvme-ok"
+          driveskeeper replay --input tests/fixtures/sata-ssd-wd.json --directory "$RUNNER_TEMP/sata-ok"
+          set +e
+          driveskeeper replay --input tests/fixtures/nvme-firmware-fault.json --directory "$RUNNER_TEMP/nvme-fault"
+          nvme_result=$?
+          driveskeeper firmware --input tests/fixtures/wd-showstop.json --directory "$RUNNER_TEMP/wd-firmware"
+          wd_result=$?
+          set -e
+          test "$nvme_result" = 2
+          test "$wd_result" = 2
   lint:
     runs-on: ubuntu-22.04
     steps:

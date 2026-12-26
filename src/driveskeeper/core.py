@@ -16,7 +16,7 @@ import sys
 import tempfile
 import time
 
-from driveskeeper import wd, nvme, ssd
+from driveskeeper import wd, nvme, ssd, __version__
 
 VERSION = 1
 MAX_INPUT = 16 * 1024 * 1024
@@ -493,6 +493,13 @@ def evaluate(s, previous=None, config=None):
                     add("firmware-time:" + ident, "UNKNOWN", "Future-dated firmware evidence")
             except (ValueError, TypeError) as error:
                 add("firmware-invalid:" + ident, "UNKNOWN", str(error))
+        if firmware_state.get("had_showstop"):
+            add(
+                "firmware:showstop-history:" + ident,
+                "CRITICAL",
+                dev + ": ShowStops were observed; missing/cleared evidence is not proof of repair",
+            )
+            current_details[ident]["firmware"] = firmware_state
         if not d["problems"]:
             state["disks"][ident] = dict(
                 serial=d["serial"],
@@ -920,7 +927,7 @@ def main(argv=None):
         description=__doc__,
         epilog="Scheduling: driveskeeper watch --help. Optional tracing: driveskeeper ebpf-sample --help",
     )
-    p.add_argument("--version", action="version", version="DrivesKeeper 0.1.0a1")
+    p.add_argument("--version", action="version", version="DrivesKeeper " + __version__)
     p.add_argument("mode", choices=["replay", "once", "capabilities"])
     p.add_argument("--input")
     p.add_argument("--config")
