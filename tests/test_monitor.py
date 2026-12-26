@@ -303,7 +303,8 @@ class Monitor(unittest.TestCase):
                 p = subprocess.run(
                     [
                         sys.executable,
-                        str(Path(m.__file__)),
+                        "-m",
+                        "driveskeeper",
                         "replay",
                         "--input",
                         str(ROOT / "native-sample.json"),
@@ -311,6 +312,10 @@ class Monitor(unittest.TestCase):
                         tmp,
                     ],
                     capture_output=True,
+                    env=dict(
+                        __import__("os").environ,
+                        PYTHONPATH=str(Path(m.__file__).resolve().parents[1]),
+                    ),
                 )
             self.assertEqual(p.returncode, 3)
             self.assertIn(b"owns the lock", p.stderr)

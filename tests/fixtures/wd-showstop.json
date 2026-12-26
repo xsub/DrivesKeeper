@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "profile": "wd-hc580-sas-1.2",
+  "model": "WUH722424AL5204",
+  "serial": "EXAMPLE-WD-FIRMWARE",
+  "captured_at": 1767265200,
+  "records": [
+    {
+      "sense_hex": "72044400000000048002ff24"
+    }
+  ]
+}

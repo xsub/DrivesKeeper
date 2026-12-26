@@ -98,6 +98,10 @@ Optional `topology.enabled` performs bounded, read-only `lsblk`/LVM metadata que
 
 The future GUI/control boundary is reserved at [GUI/Docker_SPA](GUI/Docker_SPA/README.md). It deliberately contains only documentation and a disabled stub: no dashboard, socket API, host mounts or privileged container is started.
 
+## WD firmware faults
+
+Selected, documented Ultrastar ShowStop/UEC and sense codes can be decoded from saved evidence with `driveskeeper firmware`. Model/serial binding prevents applying a capture to a different disk. CCB9/CCB10 profiles remain explicit UNKNOWN until model-specific mappings are supplied. No private service-mode commands are sent. See [WD decoder scope and examples](docs/wd-firmware.md).
+
 ## Optional eBPF
 
 ```sh

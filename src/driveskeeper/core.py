@@ -16,6 +16,8 @@ import sys
 import tempfile
 import time
 
+from driveskeeper import wd
+
 VERSION = 1
 MAX_INPUT = 16 * 1024 * 1024
 DEFAULTS = dict(
@@ -53,7 +55,7 @@ COUNTERS = [
 ERROR = re.compile(
     r"I/O error|DRIVER_TIMEOUT|failed command:|hard resetting link|"
     r"NCQ disabled|exception Emask|Read SMART Self.?Test Log Failed|"
-    r"link is slow to respond|COMRESET failed|SATA link down",
+    r"link is slow to respond|COMRESET failed|SATA link down|show[ _-]?stop",
     re.I,
 )
 
@@ -381,6 +383,19 @@ def evaluate(s, previous=None, config=None):
                 "CRITICAL",
                 dev + ": high lifetime read-recovery count; review required even without new I/O",
             )
+        if raw.get("vendor_firmware") is not None:
+            try:
+                firmware = wd.decode(
+                    raw["vendor_firmware"], d["merged"].get("model_name"), d["serial"]
+                )
+                for f in firmware["findings"]:
+                    add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
+                for note in firmware["coverage"]:
+                    add("firmware-coverage:" + ident, "UNKNOWN", note)
+                if firmware["captured_at"] > now + 300:
+                    add("firmware-time:" + ident, "UNKNOWN", "Future-dated firmware evidence")
+            except (ValueError, TypeError) as error:
+                add("firmware-invalid:" + ident, "UNKNOWN", str(error))
         if not d["problems"]:
             state["disks"][ident] = dict(
                 serial=d["serial"], dev=dev, counters=d["counters"], phy=d["phy"], at=now
@@ -765,6 +780,9 @@ def main(argv=None):
     p.add_argument(
         "--ebpf-input", help="Optional normalized passive telemetry JSON; does not attach BPF"
     )
+    p.add_argument(
+        "--firmware-input", help="Recorded WD sense/UEC JSON bound to selected serial/model"
+    )
     a = p.parse_args(argv)
     cfg = dict(DEFAULTS)
     if a.config:
@@ -788,6 +806,8 @@ def main(argv=None):
         state_path = folder / "latest.json"
         previous = load(state_path)["state"] if state_path.exists() else {}
         s = normalize(load(a.input)) if a.mode == "replay" else collect(cfg, previous)
+        if a.firmware_input:
+            wd.attach(s, load(a.firmware_input))
         if a.ebpf_input:
             s["ebpf"] = load(a.ebpf_input)
         report, state = evaluate(s, previous, cfg)
