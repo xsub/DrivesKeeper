@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0a1
+
+- Initial DrivesKeeper open-source alpha under MIT.
+- SATA/ATA and optional Linux MD metadata collection; standalone disks supported.
+- Persistent identity-aware counters, journal findings and explicit UNKNOWN state.
+- Bounded commands/state, local reports, locking, backoff and low-space protection.
+- Optional installed-BCC histogram adapter and offline fixtures.
+- SSD endurance and NVMe backends specified as future work, not claimed as supported.

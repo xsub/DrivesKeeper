@@ -1,0 +1,22 @@
+name: Bug report
+description: Report reproducible incorrect behavior without private telemetry.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Expected and observed behavior
+      description: Include version, Python/kernel/smartctl versions and a minimal synthetic example. Do not include serials or raw host captures.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Offline reproduction
+      description: Prefer a synthetic fixture and a command that needs no devices, root or BPF.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed private infrastructure details and did not attach raw production captures.
+          required: true

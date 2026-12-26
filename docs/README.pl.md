@@ -1,0 +1,46 @@
+# DrivesKeeper
+
+Monitor pojedynczych dysków i opcjonalnych macierzy, który patrzy szerzej niż na sam SMART „PASSED”. Łączy liczniki, błędy odczytu metadanych i logi systemu. Kod jest dostępny na licencji MIT.
+
+**Wersja alfa.** Aktualny backend: SATA/ATA oraz Linux MD. Pełne metryki zużycia SATA SSD i backend NVMe są zaplanowane, ale niewykonane. eBPF służy do obserwacji opóźnień istniejącego I/O, nie do przewidywania pozostałych godzin życia dysku.
+
+## Instalacja i próba bez dostępu do urządzeń
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/driveskeeper --version
+.venv/bin/driveskeeper replay \
+  --input tests/fixtures/native-sample.json \
+  --directory /tmp/driveskeeper-demo
+```
+
+Syntetyczny przykład celowo zwraca **2 / CRITICAL mimo PASSED**. Nie odpytuje dysków, nie łączy się z serwerem i nie uruchamia BPF. Publiczne testy zawierają wymyślone identyfikatory, bez produkcyjnych raportów.
+
+Program wypisuje raport na konsolę i zapisuje `latest.txt` oraz atomową kopertę `latest.json` (raport + stan). Kody: 0 OK, 1 WARN, 2 CRITICAL, 3 UNKNOWN. Stan nie rośnie bez ograniczenia; brak telemetrii nie jest traktowany jako zdrowy baseline. Zachowane incydenty wymagają przeglądu, nie znikają tylko dlatego, że przesunięto kursor logu.
+
+## Docelowe odczyty na Linuxie
+
+Przed użyciem należy sprawdzić inwentarz w `examples/config.json`. Ustaw `arrays: []`, jeśli nie ma RAID. Domyślna konfiguracja nie wykrywa automatycznie całego sprzętu: wskazuje tylko `/dev/sda` i `/`.
+
+```sh
+sudo /opt/driveskeeper/venv/bin/driveskeeper once \
+  --config /etc/driveskeeper.json \
+  --directory /var/lib/driveskeeper
+```
+
+Potrzebne są smartctl z JSON, journalctl, sysfs i mdadm dla MD. Przykłady systemd/crona są nieaktywne. Nie ma wysyłania maili, automatycznych napraw ani instalowania pakietów. Dostarczenie alarmów i niezależny nadzór braku cykli trzeba skonfigurować oddzielnie.
+
+## Opcjonalne eBPF
+
+`driveskeeper capabilities` sprawdza metadane dostępności bez ładowania sond. `driveskeeper ebpf-sample` to osobno uruchamiany wrapper gotowego BCC biolatency. Zwykły cykl go nie wywołuje. Narzut i zgodność z konkretnym jądrem trzeba przetestować przed użyciem. Adapter daje histogram opóźnień, nie pełne liczniki błędów/timeoutów ani zużycia NAND.
+
+## Testy i ograniczenia
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+Testy lokalne/offline nie wymagają roota, dysków, macierzy ani sieci. Monitor nie gwarantuje wykrycia każdej awarii i nie zastępuje kopii zapasowych. Nie rozstrzyga pewnie, czy winny jest dysk, kabel, port czy zasilanie. Progi są heurystykami i wymagają dostosowania do modelu oraz obciążenia.
+
+Szczegóły: [główna instrukcja](../README.md), [projekt](design.md), [eBPF](ebpf.md), [eksploatacja](operations.md), [rozwój](../ROADMAP.md).

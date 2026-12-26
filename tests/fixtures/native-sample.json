@@ -1,0 +1,738 @@
+{
+  "at": "2026-01-01 12:00:00 CET",
+  "boot_id": "demo-boot",
+  "hostname": "demo-host",
+  "md": {
+    "degraded": "0",
+    "sync_action": "idle",
+    "array_state": "clean"
+  },
+  "disks": {
+    "sda": {
+      "device": "/sys/devices/example/ata4",
+      "commands": {
+        "basic": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "model_name": "Example SATA HDD",
+            "serial_number": "EXAMPLE-0001",
+            "wwn": {
+              "naa": 5,
+              "oui": 0,
+              "id": 1
+            },
+            "smart_status": {
+              "passed": true
+            },
+            "temperature": {
+              "current": 35
+            },
+            "ata_smart_attributes": {
+              "table": [
+                {
+                  "id": 1,
+                  "name": "Example_attribute_1",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 16,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 5,
+                  "name": "Example_attribute_5",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 196,
+                  "name": "Example_attribute_196",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 197,
+                  "name": "Example_attribute_197",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 198,
+                  "name": "Example_attribute_198",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 199,
+                  "name": "Example_attribute_199",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "ata_device_statistics": {
+              "pages": [
+                {
+                  "number": 3,
+                  "table": [
+                    {
+                      "name": "Lifetime Power-On Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Read Recovery Attempts",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Mechanical Start Failures",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Reported Uncorrectable Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Resets Between Cmd Acceptance and Completion",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Hardware Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Interface CRC Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "sata_phy_event_counters": {
+              "table": [
+                {
+                  "name": "Device-to-host register FISes sent due to a COMRESET",
+                  "value": 0
+                },
+                {
+                  "name": "Transition from drive PhyRdy to drive PhyNRdy",
+                  "value": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sdb": {
+      "device": "/sys/devices/example/ata5",
+      "commands": {
+        "basic": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "model_name": "Example SATA HDD",
+            "serial_number": "EXAMPLE-0002",
+            "wwn": {
+              "naa": 5,
+              "oui": 0,
+              "id": 2
+            },
+            "smart_status": {
+              "passed": true
+            },
+            "temperature": {
+              "current": 35
+            },
+            "ata_smart_attributes": {
+              "table": [
+                {
+                  "id": 1,
+                  "name": "Example_attribute_1",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 16,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 5,
+                  "name": "Example_attribute_5",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 196,
+                  "name": "Example_attribute_196",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 197,
+                  "name": "Example_attribute_197",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 198,
+                  "name": "Example_attribute_198",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 199,
+                  "name": "Example_attribute_199",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "ata_device_statistics": {
+              "pages": [
+                {
+                  "number": 3,
+                  "table": [
+                    {
+                      "name": "Lifetime Power-On Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Read Recovery Attempts",
+                      "value": 12000,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Mechanical Start Failures",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Reported Uncorrectable Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Resets Between Cmd Acceptance and Completion",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Hardware Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Interface CRC Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "sata_phy_event_counters": {
+              "table": [
+                {
+                  "name": "Device-to-host register FISes sent due to a COMRESET",
+                  "value": 0
+                },
+                {
+                  "name": "Transition from drive PhyRdy to drive PhyNRdy",
+                  "value": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sdc": {
+      "device": "/sys/devices/example/ata6",
+      "commands": {
+        "basic": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "model_name": "Example SATA HDD",
+            "serial_number": "EXAMPLE-0003",
+            "wwn": {
+              "naa": 5,
+              "oui": 0,
+              "id": 3
+            },
+            "smart_status": {
+              "passed": true
+            },
+            "temperature": {
+              "current": 35
+            },
+            "ata_smart_attributes": {
+              "table": [
+                {
+                  "id": 1,
+                  "name": "Example_attribute_1",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 16,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 5,
+                  "name": "Example_attribute_5",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 196,
+                  "name": "Example_attribute_196",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 197,
+                  "name": "Example_attribute_197",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 198,
+                  "name": "Example_attribute_198",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 199,
+                  "name": "Example_attribute_199",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "ata_device_statistics": {
+              "pages": [
+                {
+                  "number": 3,
+                  "table": [
+                    {
+                      "name": "Lifetime Power-On Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Read Recovery Attempts",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Mechanical Start Failures",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Reported Uncorrectable Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Resets Between Cmd Acceptance and Completion",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Hardware Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Interface CRC Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "sata_phy_event_counters": {
+              "table": [
+                {
+                  "name": "Device-to-host register FISes sent due to a COMRESET",
+                  "value": 0
+                },
+                {
+                  "name": "Transition from drive PhyRdy to drive PhyNRdy",
+                  "value": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sdd": {
+      "device": "/sys/devices/example/ata7",
+      "commands": {
+        "basic": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "model_name": "Example SATA HDD",
+            "serial_number": "EXAMPLE-0004",
+            "wwn": {
+              "naa": 5,
+              "oui": 0,
+              "id": 4
+            },
+            "smart_status": {
+              "passed": true
+            },
+            "temperature": {
+              "current": 35
+            },
+            "ata_smart_attributes": {
+              "table": [
+                {
+                  "id": 1,
+                  "name": "Example_attribute_1",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 16,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 5,
+                  "name": "Example_attribute_5",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 196,
+                  "name": "Example_attribute_196",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 197,
+                  "name": "Example_attribute_197",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 198,
+                  "name": "Example_attribute_198",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 199,
+                  "name": "Example_attribute_199",
+                  "value": 100,
+                  "worst": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "ata_device_statistics": {
+              "pages": [
+                {
+                  "number": 3,
+                  "table": [
+                    {
+                      "name": "Lifetime Power-On Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Read Recovery Attempts",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Mechanical Start Failures",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Reported Uncorrectable Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Resets Between Cmd Acceptance and Completion",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Hardware Resets",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    },
+                    {
+                      "name": "Number of Interface CRC Errors",
+                      "value": 0,
+                      "flags": {
+                        "valid": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "sata_phy_event_counters": {
+              "table": [
+                {
+                  "name": "Device-to-host register FISes sent due to a COMRESET",
+                  "value": 0
+                },
+                {
+                  "name": "Transition from drive PhyRdy to drive PhyNRdy",
+                  "value": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "kernel_journal": {
+    "rc": 0,
+    "lines": [
+      "2026-01-01T10:00:00+0100 demo-host kernel: ata5: hard resetting link"
+    ]
+  },
+  "smart_service_log": {
+    "rc": 0,
+    "lines": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "devices": [
+    "/dev/sda",
+    "/dev/sdb"
+  ],
+  "arrays": [
+    "/dev/md0"
+  ],
+  "mounts": [
+    "/"
+  ],
+  "expected_serials": [],
+  "expected_array_uuids": [],
+  "command_timeout": 18,
+  "collection_budget": 120,
+  "max_output": 4194304,
+  "max_state": 4194304,
+  "reserve_bytes": 2147483648,
+  "reserve_inodes": 20000,
+  "slow_smart_seconds": 2,
+  "stall_seconds": 1800,
+  "recovery_critical": 10000,
+  "reset_history_warning": 100,
+  "phy_history_warning": 100,
+  "journal_limit": 3000,
+  "ebpf_required": false,
+  "ebpf_max_age": 600
+}

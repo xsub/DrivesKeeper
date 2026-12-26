@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61,<77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "driveskeeper"
+version = "0.1.0a1"
+description = "Disk telemetry beyond SMART PASSED: counters, logs, Linux MD and optional eBPF"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Pawel Suchanecki"}]
+keywords = ["smart", "disk", "monitoring", "raid", "ebpf"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://github.com/xsub/DrivesKeeper"
+Repository = "https://github.com/xsub/DrivesKeeper"
+Issues = "https://github.com/xsub/DrivesKeeper/issues"
+
+[project.scripts]
+driveskeeper = "driveskeeper.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[project.optional-dependencies]
+dev = ["build", "ruff"]
+
+[tool.ruff]
+extend-exclude = [".local-evidence", ".venv", "build", "dist"]
+target-version = "py38"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E9", "F"]

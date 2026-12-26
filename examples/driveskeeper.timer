@@ -1,0 +1,9 @@
+# EXAMPLE ONLY. Not installed/enabled. Choose this OR cron.
+[Unit]
+Description=DrivesKeeper every five minutes
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+Unit=driveskeeper.service
+[Install]
+WantedBy=timers.target

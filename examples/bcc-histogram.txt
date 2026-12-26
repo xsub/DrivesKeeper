@@ -1,0 +1,1 @@
+{'ts': '2026-12-26 02:48:00', 'val_type': 'msecs', 'disk': 'sdb', 'data': [{'interval-start': 2, 'interval-end': 3, 'count': 5}, {'interval-start': 2048, 'interval-end': 4095, 'count': 2}]}

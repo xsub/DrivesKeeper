@@ -1,0 +1,15 @@
+# EXAMPLE ONLY. Not installed. Paths/inventory/privileges require host validation.
+[Unit]
+Description=DrivesKeeper read-only telemetry
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+StateDirectory=driveskeeper
+ExecStart=/opt/driveskeeper/venv/bin/driveskeeper once --config /etc/driveskeeper.json --directory /var/lib/driveskeeper
+# Alert codes are valid observations; still inspect JSON severity and missing runs.
+SuccessExitStatus=1 2
+TimeoutStartSec=150
+Nice=10
+# eBPF is intentionally not invoked by this service.

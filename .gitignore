@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.local-evidence/
+.driveskeeper/
+driveskeeper-output/
+.coverage
+.pytest_cache/
+*.log
+.DS_Store
+.ruff_cache/

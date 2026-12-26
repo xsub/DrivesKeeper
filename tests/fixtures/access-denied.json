@@ -1,0 +1,222 @@
+{
+  "at": "2026-01-01 12:00:00 CET",
+  "boot_id": "demo-boot",
+  "hostname": "demo-host",
+  "md": {
+    "degraded": "0",
+    "sync_action": "idle",
+    "array_state": "clean"
+  },
+  "disks": {
+    "sda": {
+      "device": "/sys/devices/example/ata4",
+      "commands": {
+        "basic": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sdb": {
+      "device": "/sys/devices/example/ata5",
+      "commands": {
+        "basic": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sdc": {
+      "device": "/sys/devices/example/ata6",
+      "commands": {
+        "basic": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sdd": {
+      "device": "/sys/devices/example/ata7",
+      "commands": {
+        "basic": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "statistics": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 2,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 2,
+              "messages": [
+                {
+                  "severity": "error",
+                  "string": "Operation not permitted"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "kernel_journal": {
+    "rc": 0,
+    "lines": [
+      "2026-01-01T10:00:00+0100 demo-host kernel: ata5: hard resetting link"
+    ]
+  },
+  "smart_service_log": {
+    "rc": 0,
+    "lines": []
+  }
+}

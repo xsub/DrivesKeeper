@@ -1,0 +1,3 @@
+# EXAMPLE ONLY — do not paste until deployment and notification route are reviewed.
+# Use this OR the timer. Reports are bounded; do not append unlimited log output.
+# */5 * * * * /opt/driveskeeper/venv/bin/driveskeeper once --config /etc/driveskeeper.json --directory /var/lib/driveskeeper
