@@ -7,7 +7,7 @@
 
 DrivesKeeper correlates disk counters, query failures, kernel logs and optional Linux MD RAID state. A disk can report `SMART PASSED` while commands time out and read-recovery counters climb. DrivesKeeper makes those symptoms visible.
 
-**Alpha software.** Current collection supports SATA/ATA disks, standard NVMe controller health/endurance and Linux MD. Standalone disks do not require RAID. Model-aware SATA SSD endurance is the next backend extension. Optional eBPF observes block-I/O latency; it does not predict remaining drive life.
+**Alpha software.** Current collection supports SATA/ATA disks, standard NVMe controller health/endurance and Linux MD. Standalone disks do not require RAID. Model-aware SATA SSD wear/error decoding is included; unsupported private vendor metrics remain explicit coverage gaps. Optional eBPF observes block-I/O latency; it does not predict remaining drive life.
 
 [Polski](docs/README.pl.md) · [Design](docs/design.md) · [eBPF](docs/ebpf.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
@@ -94,9 +94,13 @@ One scheduler polls due devices sequentially, avoiding overlapping diagnostic pr
 
 SMTP is disabled by default; see `examples/smtp.example.json` and [scheduler operations](docs/scheduling.md). It requires TLS/STARTTLS, fixed recipients and optional credentials from the service environment. Changes and recoveries are deduplicated/cooldown-limited; worsening counters can trigger a periodic reminder. Offline replay suppresses delivery unconditionally. No test sent real mail.
 
-Optional `topology.enabled` performs bounded, read-only `lsblk`/LVM metadata queries at most hourly. It maps LVM/block relationships; it does not treat an LV as another physical disk or automatically add all PVs to monitoring. Missing LVM tools mean incomplete topology, not a healthy storage stack. HW RAID, SATA SSD endurance and OpenBSD/NetBSD/FreeBSD are explicit backend stubs, not working collectors.
+Optional `topology.enabled` performs bounded, read-only `lsblk`/LVM metadata queries at most hourly. It maps LVM/block relationships; it does not treat an LV as another physical disk or automatically add all PVs to monitoring. Missing LVM tools mean incomplete topology, not a healthy storage stack. HW RAID and OpenBSD/NetBSD/FreeBSD are explicit backend stubs, not working collectors.
 
 The future GUI/control boundary is reserved at [GUI/Docker_SPA](GUI/Docker_SPA/README.md). It deliberately contains only documentation and a disabled stub: no dashboard, socket API, host mounts or privileged container is started.
+
+## SATA SSD
+
+Standard endurance plus model-gated wear, reserve, error and host-write counters are supported. WD packed attributes are not guessed into life percentages. See [SATA SSD sources, units and model limits](docs/sata-ssd.md).
 
 ## NVMe
 

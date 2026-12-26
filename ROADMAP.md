@@ -11,8 +11,8 @@
 ## Drive backends
 
 - **HDD:** refine model-aware counter policies and peer comparisons.
-- **SATA SSD:** spare capacity/endurance using model-aware drive-database semantics; never guess raw TBW units or use HDD retry thresholds as wear estimates.
-- **NVMe:** critical_warning, available_spare/threshold, percentage_used, media errors, unsafe shutdowns and temperature exposure. Distinguish controller from namespace identities and avoid double-counting controller-wide logs. Percentage_used >=100 is not by itself immediate physical failure; error-log entries are not all media damage.
+- **SATA SSD:** extend the implemented standard/model-gated backend with more verified models and private vendor fields; retain unknown coverage instead of guessing TBW units.
+- **NVMe:** standard health/endurance/error counters and controller deduplication are implemented. Future work: reviewed private vendor logs and additional model/firmware integration captures.
 - **Optional arrays:** Linux MD first; other software/hardware RAID needs separate adapters and test data.
 
 ## Passive telemetry

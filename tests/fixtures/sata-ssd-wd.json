@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "at": 1767265200,
+  "boot": "example-boot",
+  "hostname": "example-host",
+  "disks": {
+    "/dev/sda": {
+      "commands": {
+        "basic": {
+          "rc": 0,
+          "seconds": 0.01,
+          "json": {
+            "smartctl": {
+              "exit_status": 0
+            },
+            "device": {
+              "protocol": "ATA",
+              "type": "sat"
+            },
+            "model_name": "WDC WDS100T2B0A-EXAMPLE",
+            "serial_number": "EXAMPLE-SATA-SSD",
+            "rotation_rate": 0,
+            "logical_block_size": 512,
+            "temperature": {
+              "current": 35
+            },
+            "smart_status": {
+              "passed": true
+            },
+            "ata_smart_attributes": {
+              "table": [
+                {
+                  "id": 171,
+                  "name": "Program_Fail_Count",
+                  "value": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 172,
+                  "name": "Erase_Fail_Count",
+                  "value": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 174,
+                  "name": "Unexpected_Power_Loss",
+                  "value": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 187,
+                  "name": "Reported_Uncorrect",
+                  "value": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 199,
+                  "name": "UDMA_CRC_Error_Count",
+                  "value": 200,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 0
+                  }
+                },
+                {
+                  "id": 230,
+                  "name": "Media_Wearout_Indicator",
+                  "value": 1,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 5312875529429
+                  }
+                },
+                {
+                  "id": 232,
+                  "name": "Available_Reservd_Space",
+                  "value": 100,
+                  "thresh": 4,
+                  "raw": {
+                    "value": 100
+                  }
+                },
+                {
+                  "id": 233,
+                  "name": "NAND_GB_Written_TLC",
+                  "value": 100,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 17
+                  }
+                },
+                {
+                  "id": 241,
+                  "name": "Host_Writes_GiB",
+                  "value": 253,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 100
+                  }
+                },
+                {
+                  "id": 242,
+                  "name": "Host_Reads_GiB",
+                  "value": 253,
+                  "thresh": 0,
+                  "raw": {
+                    "value": 90
+                  }
+                }
+              ]
+            },
+            "ata_smart_error_log": {
+              "summary": {
+                "count": 0
+              }
+            }
+          }
+        },
+        "statistics": {
+          "rc": 0,
+          "json": {
+            "ata_device_statistics": {
+              "pages": [
+                {
+                  "number": 7,
+                  "table": [
+                    {
+                      "name": "Percentage Used Endurance Indicator",
+                      "value": 2,
+                      "flags": {
+                        "valid": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "phy": {
+          "rc": 0,
+          "json": {
+            "sata_phy_event_counters": {
+              "table": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "arrays": {},
+  "events": [],
+  "coverage": [],
+  "mounts": {}
+}

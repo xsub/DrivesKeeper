@@ -27,7 +27,8 @@ BACKENDS = {
     "freebsd": UnsupportedBackend("FreeBSD"),
     "hardware-raid": UnsupportedBackend("hardware RAID plugin"),
     "nvme": SmartctlBackend("nvme"),
-    "ssd-endurance": UnsupportedBackend("SSD endurance"),
+    "ssd-endurance": SmartctlBackend("sata-ssd"),
+    "sata-ssd": SmartctlBackend("sata-ssd"),
 }
 
 

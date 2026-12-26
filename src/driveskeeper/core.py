@@ -16,7 +16,7 @@ import sys
 import tempfile
 import time
 
-from driveskeeper import wd, nvme
+from driveskeeper import wd, nvme, ssd
 
 VERSION = 1
 MAX_INPUT = 16 * 1024 * 1024
@@ -198,9 +198,14 @@ def smart(d):
         or d.get("protocol_hint") == "nvme"
     ):
         return nvme.decode(d)
+    is_ssd = ssd.is_device(
+        d.get("commands", {}).get("basic", {}).get("json", {}), d.get("protocol_hint")
+    )
     merged, problems, durations, alerts = {}, [], [], []
     for name in ["basic", "statistics", "phy"]:
         c = d.get("commands", {}).get(name, {})
+        if is_ssd and name != "basic" and (not c or ssd.unsupported(c, name)):
+            continue
         j = c.get("json", {})
         rc = c.get("rc", c.get("exit", j.get("smartctl", {}).get("exit_status")))
         if c.get("error") or c.get("timeout") or rc is None or rc < 0 or rc & 7:
@@ -239,11 +244,11 @@ def smart(d):
         problems.append("health unavailable")
     if not attrs:
         problems.append("ATA attributes unavailable (SCSI/NVMe adapter not implemented)")
-    if not stats:
+    if not stats and not is_ssd:
         problems.append("Device Statistics unavailable")
-    if not phy:
+    if not phy and not is_ssd:
         problems.append("SATA PHY unavailable")
-    return dict(
+    result = dict(
         id=ident,
         serial=identity,
         merged=merged,
@@ -257,6 +262,7 @@ def smart(d):
         metrics={},
         coverage={},
     )
+    return ssd.enrich(result, d.get("ssd_profile", "auto")) if is_ssd else result
 
 
 def evaluate(s, previous=None, config=None):
@@ -327,6 +333,7 @@ def evaluate(s, previous=None, config=None):
             dev=dev,
             serial=d["serial"],
             kind=d.get("kind"),
+            profile=d.get("profile"),
             metrics=d.get("metrics", {}),
             coverage=d.get("coverage", {}),
             exact_integers={
@@ -346,24 +353,35 @@ def evaluate(s, previous=None, config=None):
         if d["merged"].get("smart_status", {}).get("passed") is False:
             add("health:" + ident, "CRITICAL", dev + ": SMART health failed")
         temp = d["merged"].get("temperature", {}).get("current")
-        if isinstance(temp, (int, float)) and temp >= (
+        kind = d.get("kind")
+        warn_temp = (
             cfg.get("nvme_temperature_warn", 70)
-            if d.get("kind") == "nvme"
+            if kind == "nvme"
+            else cfg.get("ssd_temperature_warn", 60)
+            if kind == "sata-ssd"
             else cfg["temperature_warn"]
-        ):
+        )
+        critical_temp = (
+            cfg.get("nvme_temperature_critical", 85)
+            if kind == "nvme"
+            else cfg.get("ssd_temperature_critical", 70)
+            if kind == "sata-ssd"
+            else cfg["temperature_critical"]
+        )
+        if kind == "nvme":
+            candidates = [
+                v for v in [temp, d["metrics"].get("temperature")] if type(v) in [int, float]
+            ]
+            temp = max(candidates) if candidates else None
+        if type(temp) in [int, float] and temp >= warn_temp:
             add(
                 "temperature:" + ident,
-                "CRITICAL"
-                if temp
-                >= (
-                    cfg.get("nvme_temperature_critical", 85)
-                    if d.get("kind") == "nvme"
-                    else cfg["temperature_critical"]
-                )
-                else "WARN",
+                "CRITICAL" if temp >= critical_temp else "WARN",
                 dev + ": temperature " + str(temp) + " C",
             )
-        for num in ["5", "196", "197", "198", "199"]:
+        for f in ssd.ata_firmware_findings(d["merged"]):
+            add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
+        for num in [] if d.get("kind") == "sata-ssd" else ["5", "196", "197", "198", "199"]:
             a = d["attrs"].get(num, {})
             val = a.get("raw", {}).get("value", 0)
             if isinstance(val, (int, float)) and val:
@@ -383,6 +401,9 @@ def evaluate(s, previous=None, config=None):
         if d.get("kind") == "nvme":
             for f in nvme.assess(d, old, cfg):
                 add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
+        if d.get("kind") == "sata-ssd":
+            for f in ssd.assess(d, old, cfg):
+                add(f["key"] + ":" + ident, f["severity"], dev + ": " + f["message"])
         if old.get("serial") and old["serial"] != d["serial"]:
             add(
                 "identity-conflict:" + ident,
@@ -392,7 +413,17 @@ def evaluate(s, previous=None, config=None):
             d["problems"].append("identity conflict")
         for group, values in [("counters", d["counters"]), ("phy", d["phy"])]:
             selected = (
-                values if group == "phy" else {k: v for k, v in values.items() if k in COUNTERS}
+                values
+                if group == "phy"
+                else {
+                    k: v
+                    for k, v in values.items()
+                    if k in COUNTERS
+                    and not (
+                        d.get("kind") == "sata-ssd"
+                        and k in ["Read Recovery Attempts", "Number of Mechanical Start Failures"]
+                    )
+                }
             )
             for k, val in selected.items():
                 before = old.get(group, {}).get(k)
@@ -428,7 +459,10 @@ def evaluate(s, previous=None, config=None):
                         dev + ": " + k + " increased by " + str(val - before),
                     )
         # Keep last known counters on missing telemetry; never baseline partial results.
-        if d["counters"].get("Read Recovery Attempts", 0) >= cfg["recovery_critical"]:
+        if (
+            d.get("kind") != "sata-ssd"
+            and d["counters"].get("Read Recovery Attempts", 0) >= cfg["recovery_critical"]
+        ):
             add(
                 "media-history:" + ident,
                 "CRITICAL",
@@ -785,10 +819,13 @@ def collect(cfg, previous):
                 c = query(["smartctl", "-j", "-n", "standby,3"] + args + [target])
                 cmds[name] = c
                 if c.get("error") or c.get("rc", 0) & 7:
+                    if ssd.is_device(basic.get("json", {}), hint) and ssd.unsupported(c, name):
+                        continue
                     break
         s["disks"][dev] = dict(
             commands=cmds,
             protocol_hint=hint,
+            ssd_profile=cfg.get("ssd_profile", "auto"),
             query_device=target,
             kernel_name=Path(os.path.realpath(dev)).name,
             path=str(
