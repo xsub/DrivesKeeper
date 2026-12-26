@@ -12,6 +12,16 @@ jobs:
       matrix:
         python: ['3.8', '3.12', '3.14']
     steps:
+      - name: Match checkout object format
+        env:
+          CHECKOUT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          case "${#CHECKOUT_SHA}" in
+            64) echo "GIT_DEFAULT_HASH=sha256" >> "$GITHUB_ENV" ;;
+            40) echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV" ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -37,6 +47,16 @@ jobs:
   lint:
     runs-on: ubuntu-22.04
     steps:
+      - name: Match checkout object format
+        env:
+          CHECKOUT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          case "${#CHECKOUT_SHA}" in
+            64) echo "GIT_DEFAULT_HASH=sha256" >> "$GITHUB_ENV" ;;
+            40) echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV" ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
