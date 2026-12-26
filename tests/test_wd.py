@@ -148,11 +148,13 @@ class WDTests(unittest.TestCase):
         self.assertEqual(d["observed_showstop_count"], 3)
         self.assertEqual(d["findings"][0]["severity"], "CRITICAL")
 
-    def test_impossible_count(self):
+    def test_inconsistent_count_does_not_hide_positive_showstop(self):
         p = payload()
         p["showstop_count"] = 0
-        with self.assertRaises(ValueError):
-            wd.decode(p)
+        result = wd.decode(p)
+        self.assertIsNone(result["showstop_count"])
+        self.assertTrue(result["coverage"])
+        self.assertTrue(any(f["severity"] == "CRITICAL" for f in result["findings"]))
 
     def test_count_growth_and_reset(self):
         s = healthy()
@@ -248,6 +250,20 @@ class WDTests(unittest.TestCase):
         p["captured_at"] = float("nan")
         with self.assertRaises(ValueError):
             wd.decode(p)
+
+    def test_missing_firmware_identity_keeps_alarm(self):
+        s = healthy()
+        raw = s["disks"]["/dev/sdb"]
+        basic = raw["commands"]["basic"]["json"]
+        p = payload()
+        p["showstop_count"] = 2
+        basic.update(model_name=p["model"], serial_number=p["serial"])
+        basic.pop("wwn")
+        basic.pop("ata_smart_attributes")
+        wd.attach(s, p)
+        _, old = core.evaluate(s)
+        report, _ = core.evaluate(healthy(), old)
+        self.assertEqual(report["severity"], "CRITICAL")
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ Only short code facts and selected descriptions are mapped; no vendor manual or 
 
 ## Count semantics
 
-`showstop_count` optionally supplies the drive's reported cumulative count. A record can have `event_type: "showstop"` and an integer `count` for explicitly identified events even if the reason code is unknown. A known ShowStop code also identifies an event. The decoder reports cumulative and supplied-record counts separately and does not add them together. It rejects a declared total smaller than the supplied ShowStop records.
+`showstop_count` optionally supplies the drive's reported cumulative count. A record can have `event_type: "showstop"` and an integer `count` for explicitly identified events even if the reason code is unknown. A known ShowStop code also identifies an event. The decoder reports cumulative and supplied-record counts separately and does not add them together. A declared total smaller than the supplied ShowStop records is marked inconsistent and excluded from counter baselines; confirmed positive events still alarm.
 
 Positive counts remain a fault indicator despite SMART PASSED. The core compares successive cumulative counts and emits `growth:wd-showstop` (CRITICAL) or a counter-reset warning. Record-window sizes are not compared as lifetime deltas. Unknown code coverage remains visible separately; it never suppresses a positively observed ShowStop.
 

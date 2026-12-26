@@ -521,6 +521,13 @@ def evaluate(s, previous=None, config=None):
             "CRITICAL",
             "Previously monitored disk absent; acknowledge inventory replacement explicitly",
         )
+    for ident, firmware in previous.get("firmware_evidence", {}).items():
+        if firmware.get("had_showstop") and ident not in observed:
+            add(
+                "missing-firmware:" + ident,
+                "CRITICAL",
+                "Previously faulted firmware identity is absent; review inventory/history explicitly",
+            )
     uuids = set()
     for name, a in s.get("arrays", {}).items():
         uid = a.get("uuid")

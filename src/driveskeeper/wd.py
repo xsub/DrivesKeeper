@@ -165,7 +165,10 @@ def decode(payload, model=None, serial=None):
             )
         )
     if total is not None and total < observed:
-        raise ValueError("Cumulative ShowStop count is smaller than supplied event counts")
+        notes.append(
+            "Inconsistent cumulative ShowStop count; not baselined, positive events remain faults"
+        )
+        total = None
     count = total if total is not None else observed
     if count:
         findings.append(
