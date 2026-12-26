@@ -36,6 +36,13 @@ def collect(config, previous, backend="smartctl"):
 
 def topology(query=None):
     """Metadata only. LVM/MD maps relationships; it is not extra physical-drive health."""
+    if query is None and not sys.platform.startswith("linux"):
+        return {
+            "schema": 1,
+            "severity": "UNKNOWN",
+            "sources": {},
+            "coverage": ["Topology backend is TODO on this platform"],
+        }
     query = query or core.run
     commands = {
         "block": [

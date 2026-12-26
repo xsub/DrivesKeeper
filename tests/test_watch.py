@@ -318,6 +318,13 @@ class WatchTests(unittest.TestCase):
                 ebpf.main(["--parse", "", "--directory", self.tmp.name])
             command.assert_not_called()
 
+    def test_bsd_topology_does_not_run_linux_tools(self):
+        with patch.object(adapters.sys, "platform", "openbsd8"), patch.object(
+            core, "run"
+        ) as command:
+            self.assertEqual(adapters.topology()["severity"], "UNKNOWN")
+            command.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

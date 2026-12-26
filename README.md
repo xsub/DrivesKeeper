@@ -121,7 +121,7 @@ The adapter provides coarse latency histograms, not accurate p99, request-error 
 python3 -m unittest discover -s tests -v
 ```
 
-The suite currently has 100 tests. Tests are self-contained and use synthetic fixtures: no root, real disks, network, running RAID or BPF attachment. They cover counter changes/resets, identity changes, SMART bitmasks, unknown data, degraded/stalled MD, journal deduplication/gaps, disk-full handling, locks, bounded commands, and optional BPF telemetry.
+Tests are self-contained and use synthetic fixtures: no root, real disks, network, running RAID or BPF attachment. They cover counter changes/resets, identity changes, SMART bitmasks, unknown data, degraded/stalled MD, journal deduplication/gaps, disk-full handling, locks, bounded commands, and optional BPF telemetry.
 
 ## Scope and limitations
 
