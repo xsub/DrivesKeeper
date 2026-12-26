@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/xsub/DrivesKeeper/main/assets/driveskeeper-icon.png?v=amber" width="224" height="224" alt="DrivesKeeper: przyjazny strażnik z bursztynowym obrysem, talerzami HDD i układami NAND">
+</p>
+
 # DrivesKeeper
 
 Monitor pojedynczych dysków i opcjonalnych macierzy, który patrzy szerzej niż na sam SMART „PASSED”. Łączy liczniki, błędy odczytu metadanych i logi systemu. Kod jest dostępny na licencji MIT.
