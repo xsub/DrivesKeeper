@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/xsub/DrivesKeeper/main/assets/driveskeeper-icon.png?v=amber" width="224" height="224" alt="DrivesKeeper: przyjazny strażnik z bursztynowym obrysem, talerzami HDD i układami NAND">
+  <img src="https://raw.githubusercontent.com/xsub/DrivesKeeper/main/assets/driveskeeper-icon.png?v=copper-unified-2" width="224" height="224" alt="DrivesKeeper: przyjazny grafitowy strażnik ze spójnymi miedziano-bursztynowymi talerzami HDD i układami NAND">
 </p>
 
 # DrivesKeeper
